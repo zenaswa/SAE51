@@ -52,7 +52,7 @@ def resolve_dependencies(selection, catalog):
                 queue.append(dep)
     return plan
 
-def main():
+def planner_gen():
     catalog = load_catalog()
     user_request = []
     print(f"Loaded {len(catalog)} service(s) from {CATALOG_DIR.name}")
@@ -71,6 +71,8 @@ def main():
     print("\n--- Final Deployment Plan ---")
     for service in final_plan:
         print(f"  - {service}")
+
+    return final_plan
         
-if __name__ == "__main__":
-    main()
+#if __name__ == "__main__":
+#    main()
