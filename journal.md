@@ -94,3 +94,31 @@ Chaque entrée de service doit contenir :
 
 
 ---
+
+## Séparation planner / exécuteur
+
+**Décision :** le planificateur et l'exécuteur sont deux fichiers Python
+distincts. `planner.py` décide *quoi* déployer (chargement du catalogue,
+résolution des dépendances, plan ordonné). `deploy.py` décide *comment*
+(génération du `docker-compose.yml`, création des dossiers, appel à Docker).
+
+> Séparation des responsabilités : le planificateur est testable sans Docker,
+> l'exécuteur est testable sans logique de catalogue???
+> Flux à sens unique : planner → plan → deploy. Pas de retour en arrière.
+
+**Contrat de passage :** `planner_gen()` retourne le plan (liste ordonnée
+de noms de services). `deploy.py` recharge le catalogue pour récupérer les
+entrées complètes, puis génère le compose.
+
+---
+
+## Choix d'implémentation : pas de Bash pour le déploiement
+
+**Décision :** l'exécuteur est en Python, pas en Bash.
+
+> Bash est adapté aux vérifications d'environnement et aux commandes
+> système, mais le déploiement implique de la logique (itération sur les
+> services, lecture du catalogue, génération de fichiers) qui est plus 
+> souple à coder en python
+
+---
