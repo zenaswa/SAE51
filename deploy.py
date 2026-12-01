@@ -13,6 +13,7 @@ def main():
     catalog=load_catalog()
     Path("build").mkdir(exist_ok=True)
     Path("build/docker-compose.yml").touch()
+    services = {}
     for name in plan:
         entry = catalog[name]
         services[name] = {
@@ -26,7 +27,7 @@ def main():
             "depends_on": entry.get("depends_on", []),
         }
     with open("build/docker-compose.yml", "r+") as f:
-        data=yaml.safe_load(f)
+        yaml.safe_dump(services, f)
 
 
 if __name__ == "__main__":
