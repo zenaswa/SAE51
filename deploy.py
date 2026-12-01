@@ -11,9 +11,8 @@ import subprocess as sp
 def main():
     plan = planner_gen()
     catalog=load_catalog()
-    subprocess.run(["mkdir", "build", "-p"], check=True)
-    subprocess.run(["cd", "build"], check=True)
-    subprocess.run(["touch", "docker-compose.yml"], check=True)
+    Path("build").mkdir(exist_ok=True)
+    Path("build/docker-compose.yml").touch()
     for name in plan:
         entry = catalog[name]
         services[name] = {
