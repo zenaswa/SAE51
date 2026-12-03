@@ -14,6 +14,7 @@ def main():
     Path("build").mkdir(exist_ok=True)
     Path("build/docker-compose.yml").touch()
     services = {}
+    print(plan)
     for name in plan:
         entry = catalog[name]
         services[name] = {
@@ -26,7 +27,7 @@ def main():
             "environment": entry.get("env", {}),
             "depends_on": entry.get("depends_on", []),
         }
-    with open("build/docker-compose.yml", "r+") as f:
+    with open("build/docker-compose.yml", "w") as f:
         yaml.safe_dump(services, f)
 
 
