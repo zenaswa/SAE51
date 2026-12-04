@@ -1,0 +1,7 @@
+http://nextcloud.local {
+    reverse_proxy nextcloud:80
+}
+
+http://vaultwarden.local {
+    reverse_proxy vaultwarden:80
+}

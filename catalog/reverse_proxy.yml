@@ -10,7 +10,7 @@ reverse_proxy:
     - host: "/srv/caddy/data"
       container: "/data"
     - host: "/srv/caddy/config"
-      container: "/config"
+      container: "/etc/caddy"
   resources:
     ram_mb: 128
     disk_gb: 1
