@@ -1,11 +1,12 @@
 nextcloud:
   name: "Nextcloud"
   description: "Plateforme de stockage de fichiers (remplace GoogleDrive, iCloud)"
-  image: "nextcloud/server:latest"
+  image: "nextcloud:latest"
   ports:
     - "8081:80"
   depends_on:
     - database
+    - reverse_proxy
   folders:
   - host: "/srv/nextcloud/data"
     container: "/var/www/html/data"
@@ -22,4 +23,4 @@ nextcloud:
     MYSQL_DATABASE: "nextcloud"
     MYSQL_USER: "nextcloud"
     MYSQL_PASSWORD: "change-me"
-  notes: 
+  notes:
