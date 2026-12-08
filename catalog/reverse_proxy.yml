@@ -7,9 +7,9 @@ reverse_proxy:
     - "443:443"
   depends_on: []
   folders:
-    - host: "/srv/caddy/data"
+    - host: "/home/$USER/SAE51/srv/caddy/data"
       container: "/data"
-    - host: "/srv/caddy/config"
+    - host: "/home/$USER/SAE51/srv/caddy/config"
       container: "/etc/caddy"
   resources:
     ram_mb: 128

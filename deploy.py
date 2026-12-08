@@ -5,7 +5,7 @@ import sys
 import yaml
 from planner import load_catalog, resolve_dependencies, planner_gen
 import subprocess as sp
-
+import shutil
 
 
 def main():
@@ -28,7 +28,13 @@ def main():
             "depends_on": entry.get("depends_on", []),
         }
     with open("build/docker-compose.yml", "w") as f:
-        yaml.safe_dump(services, f)
+        yaml.safe_dump({"services": services}, f)
+
+
+    Path("srv/caddy/config").mkdir(parents=True, exist_ok=True)
+
+    sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
+    shutil.copy("caddy/Caddyfile", "srv/caddy/config/Caddyfile")
 
 
 if __name__ == "__main__":
