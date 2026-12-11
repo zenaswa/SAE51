@@ -6,15 +6,25 @@ import yaml
 from planner import load_catalog, resolve_dependencies, planner_gen
 import subprocess as sp
 import shutil
+import secrets, string
 
+
+def gen_pw(n=24):
+    pw=""
+    for i in range (n):
+        pw+=secrets.choice(string.ascii_letters + string.digits)
+    return pw
 
 def main():
     plan = planner_gen()
     catalog=load_catalog()
     Path("build").mkdir(exist_ok=True)
     Path("build/docker-compose.yml").touch()
+
     services = {}
+    secrets_env={}
     print(plan)
+
     for name in plan:
         entry = catalog[name]
         services[name] = {
@@ -27,15 +37,27 @@ def main():
             "environment": entry.get("env", {}),
             "depends_on": entry.get("depends_on", []),
         }
+
+        for key, val in services[name]["environment"].items():
+            if "PASSWORD" in key and val == "change-me":
+                pw = gen_pw()
+                secrets_env[f"{key}"]=pw
+                services[name]["environment"][f"{key}"]=f"${key}"
+
     with open("build/docker-compose.yml", "w") as f:
         yaml.safe_dump({"services": services}, f)
 
+    with open("build/.env", "w") as f:
+        for var, secret in secrets_env.items():
+            f.write(f"{var}={secret}\n")
+    sp.run(["chmod", "600", "build/.env"])
 
     Path("srv/caddy/config").mkdir(parents=True, exist_ok=True)
 
-    sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
+    #sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
     shutil.copy("caddy/Caddyfile", "srv/caddy/config/Caddyfile")
 
+    print("\nAll Services are set, you can use them at http://localhost:8080 or 8081 etc. from your browser")
 
 if __name__ == "__main__":
     main()
