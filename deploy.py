@@ -29,8 +29,8 @@ def main():
 
     for name in plan:
         entry = catalog[name]
-        if "database" in entry.get("depends_on"):
-            db_users[name]={
+        if "database" in entry.get("depends_on",[]):
+            db_info[name]={
                 "db":   f"{name}_db",
                 "user": f"{name}_user",
                 "pass": gen_pw(),
@@ -48,15 +48,15 @@ def main():
             "environment": entry.get("env", {}),
             "depends_on": entry.get("depends_on", []),
         }
-        if name in db_users:
-            cred = db_users[name]
+        if name in db_info:
+            cred = db_info[name]
             svc["environment"].update({
                 "MYSQL_HOST": "database",
                 "MYSQL_DATABASE": cred["db"],
                 "MYSQL_USER": cred["user"],
                 "MYSQL_PASSWORD": f"${name.upper()}_DB_PASS",
             })
-            secrets_env=[f"{name.upper()}_DB_PASS"}=f"{cred['pass']}")
+            secrets_env[f"{name.upper()}_DB_PASS"]=f"{cred['pass']}"
 
         services[name] = svc
 
