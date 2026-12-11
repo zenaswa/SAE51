@@ -21,13 +21,24 @@ def main():
     Path("build").mkdir(exist_ok=True)
     Path("build/docker-compose.yml").touch()
 
-    services = {}
+    services={}
+    db_info={}
     secrets_env={}
+    sql_init=[]
     print(plan)
 
     for name in plan:
         entry = catalog[name]
-        services[name] = {
+        if "database" in entry.get("depends_on"):
+            db_users[name]={
+                "db":   f"{name}_db",
+                "user": f"{name}_user",
+                "pass": gen_pw(),
+            }
+
+    for name in plan:
+        entry = catalog[name]
+        svc= {
             "image": entry["image"],
             "ports": entry.get("ports", []),
             "volumes": [
@@ -37,12 +48,24 @@ def main():
             "environment": entry.get("env", {}),
             "depends_on": entry.get("depends_on", []),
         }
+        if name in db_users:
+            cred = db_users[name]
+            svc["environment"].update({
+                "MYSQL_HOST": "database",
+                "MYSQL_DATABASE": cred["db"],
+                "MYSQL_USER": cred["user"],
+                "MYSQL_PASSWORD": f"${name.upper()}_DB_PASS",
+            })
+            secrets_env=[f"{name.upper()}_DB_PASS"}=f"{cred['pass']}")
+
+        services[name] = svc
 
         for key, val in services[name]["environment"].items():
             if "PASSWORD" in key and val == "change-me":
                 pw = gen_pw()
                 secrets_env[f"{key}"]=pw
                 services[name]["environment"][f"{key}"]=f"${key}"
+
 
     with open("build/docker-compose.yml", "w") as f:
         yaml.safe_dump({"services": services}, f)
