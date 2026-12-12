@@ -65,7 +65,7 @@ def main():
 
         if name == "database":
             svc["volumes"].append(
-            "./build/init:/docker-entrypoint-initdb.d:ro"
+            "./init:/docker-entrypoint-initdb.d:ro"
         )
 
         services[name] = svc
@@ -80,7 +80,7 @@ def main():
         sql_init.append("FLUSH PRIVILEGES;")
         Path("build/init").mkdir(parents=True, exist_ok=True)
         with open("build/init/init.sql", "w") as f:
-            f.write(str(sql_init))
+            f.write("\n".join(sql_init) + "\n")
 
     with open("build/docker-compose.yml", "w") as f:
         yaml.safe_dump({"services": services}, f)
