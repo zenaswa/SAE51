@@ -24,7 +24,7 @@ def main():
     services={}
     db_info={}
     secrets_env={}
-    sql_init=[]
+    sql_init=["FLUSH PRIVILEGES;"]
     print(plan)
 
     for name in plan:
@@ -57,6 +57,16 @@ def main():
                 "MYSQL_PASSWORD": f"${name.upper()}_DB_PASS",
             })
             secrets_env[f"{name.upper()}_DB_PASS"]=f"{cred['pass']}"
+            sql_init += [
+                f"CREATE DATABASE IF NOT EXISTS `{cred['db']}`;",
+                f"CREATE USER IF NOT EXISTS '{cred['user']}'@'%' IDENTIFIED BY '{cred['pass']}';",
+                f"GRANT ALL PRIVILEGES ON `{cred['db']}`.* TO '{cred['user']}'@'%';",
+            ]
+
+        if name == "database":
+            svc["volumes"].append(
+            "./build/init:/docker-entrypoint-initdb.d:ro"
+        )
 
         services[name] = svc
 
@@ -66,6 +76,11 @@ def main():
                 secrets_env[f"{key}"]=pw
                 services[name]["environment"][f"{key}"]=f"${key}"
 
+    if "database" in plan:
+        sql_init.append("FLUSH PRIVILEGES;")
+        Path("build/init").mkdir(parents=True, exist_ok=True)
+        with open("build/init/init.sql", "w") as f:
+            f.write(str(sql_init))
 
     with open("build/docker-compose.yml", "w") as f:
         yaml.safe_dump({"services": services}, f)
@@ -77,7 +92,7 @@ def main():
 
     Path("srv/caddy/config").mkdir(parents=True, exist_ok=True)
 
-    #sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
+    sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
     shutil.copy("caddy/Caddyfile", "srv/caddy/config/Caddyfile")
 
     print("\nAll Services are set, you can use them at http://localhost:8080 or 8081 etc. from your browser")
