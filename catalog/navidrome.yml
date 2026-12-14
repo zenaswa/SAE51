@@ -1,0 +1,19 @@
+navidrome:
+  name: "Navidrome"
+  description: "Serveur musical (streaming de ta collection sur le LAN)"
+  image: "deluan/navidrome:latest"
+  ports:
+    - "4533:4533"
+  depends_on:
+    - reverse_proxy
+  folders:
+    - host: "/srv/navidrome/data"
+      container: "/data"
+    - host: "/srv/navidrome/music"
+      container: "/music:ro"
+  resources:
+    ram_mb: 256
+    disk_gb: 10
+  env:
+    ND_BASEURL: "http://navidrome.local"
+  domain: "navidrome.local"

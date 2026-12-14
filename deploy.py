@@ -19,12 +19,13 @@ def generate_caddyfile(plan, catalog):
     blocks=[]
     for name in plan:
         domain=catalog[name].get("domain")
+        port = catalog[name].get("ports")
         if not domain:
             continue
         blocks.append(
                 f"{domain}  {{\n"
                 f"      tls internal\n"
-                f"      reverse_proxy {name}:80\n"
+                f"      reverse_proxy {name}:{port[0].split(':')[0]}\n"
                 f"}}\n"
         )
     return "\n".join(blocks)
@@ -62,7 +63,6 @@ def main():
             "environment": entry.get("env", {}),
             "depends_on": entry.get("depends_on", []),
             "healthcheck": entry.get("healthcheck", {}),
-
         }
         if name in db_info:
             cred = db_info[name]
@@ -113,10 +113,10 @@ def main():
         f.write(caddyfile)
 
 
-    #sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
+    sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
 
     ip=socket.gethostbyname(socket.gethostname())
-    print("\nAll Services are set, you can use them at the following links from your browser")
+    print("\nAll services are set, you can use them at the following links from your browser")
     for name in plan:
         port = catalog[name].get("ports")
         dom = catalog[name].get("domain")

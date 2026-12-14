@@ -1,0 +1,20 @@
+jellyfin:
+  name: "Jellyfin"
+  description: "Serveur multimédia (Netflix maison, pour le LAN)"
+  image: "jellyfin/jellyfin:latest"
+  ports:
+    - "8096:8096"
+  depends_on:
+    - reverse_proxy
+  folders:
+    - host: "/srv/jellyfin/config"
+      container: "/config"
+    - host: "/srv/jellyfin/cache"
+      container: "/cache"
+    - host: "/srv/jellyfin/media"
+      container: "/media"
+  resources:
+    ram_mb: 512
+    disk_gb: 20
+  env: {}
+  domain: "jellyfin.local"
