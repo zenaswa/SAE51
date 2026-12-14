@@ -12,7 +12,5 @@ database:
     disk_gb: 2
   env:
     MARIADB_ROOT_PASSWORD: "change-me"
-    MARIADB_DATABASE: "nextcloud"
-    MARIADB_USER: "nextcloud"
-    MARIADB_PASSWORD: "change-me"
+
 

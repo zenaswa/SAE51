@@ -15,6 +15,20 @@ def gen_pw(n=24):
         pw+=secrets.choice(string.ascii_letters + string.digits)
     return pw
 
+def generate_caddyfile(plan, catalog):
+    blocks=[]
+    for name in plan:
+        domain=catalog[name].get("domain")
+        if not domain:
+            continue
+        blocks.append(
+                f"{domain}  {{\n"
+                f"      tls internal\n"
+                f"      reverse_proxy {name}:80\n"
+                f"}}\n"
+        )
+    return "\n".join(blocks)
+
 def main():
     plan = planner_gen()
     catalog=load_catalog()
@@ -25,7 +39,7 @@ def main():
     db_info={}
     secrets_env={}
     sql_init=["FLUSH PRIVILEGES;"]
-    print(plan)
+    #print(plan)
 
     for name in plan:
         entry = catalog[name]
@@ -90,10 +104,15 @@ def main():
             f.write(f"{var}={secret}\n")
     sp.run(["chmod", "600", "build/.env"])
 
+
+    caddyfile=generate_caddyfile(plan, catalog)
     Path("srv/caddy/config").mkdir(parents=True, exist_ok=True)
+    with open("srv/caddy/config/Caddyfile", "w") as f:
+        f.write(caddyfile)
+
 
     sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
-    shutil.copy("caddy/Caddyfile", "srv/caddy/config/Caddyfile")
+    #shutil.copy("caddy/Caddyfile", "srv/caddy/config/Caddyfile")
 
     print("\nAll Services are set, you can use them at http://localhost:8080 or 8081 etc. from your browser")
 

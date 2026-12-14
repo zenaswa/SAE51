@@ -23,4 +23,4 @@ nextcloud:
     MYSQL_DATABASE: "nextcloud"
     MYSQL_USER: "nextcloud"
     MYSQL_PASSWORD: "change-me"
-  notes:
+  domain: "nextcloud.local"
