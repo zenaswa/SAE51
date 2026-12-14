@@ -32,7 +32,7 @@ Trois couches, chacune avec une responsabilité unique :
            │
            ▼
     ┌──────────────┐
-    │ Planificateur│  
+    │ Planificateur│  Code python - 
     │  (Python)    │  
     │              │  
     └──────┬───────┘
@@ -74,7 +74,8 @@ Chaque entrée de service doit contenir :
 | `description` | string | oui    | Une ligne, ce que le service remplace      |
 | `image`       | string | oui    | Image Docker (`nom:tag`)                   |
 | `ports`       | liste  | oui    | Mappages de ports (`hôte:conteneur`)       |
-| `depends_on`  | liste  | non    | Autres services ou briques requis          |
+| `domain`      | string | non    | Nom de domaine local, utile pour le proxy  |
+| `depends_on`  | liste  | non    | Autres services requis ainsi que leur etat |
 | `folders`     | liste  | non    | Mappages dossier hôte → conteneur          |
 | `resources`   | dict   | oui    | `ram_mb`, `disk_gb`, utilisés par le planner |
 | `env`         | dict   | non    | Variables d'environnement                  |
@@ -120,5 +121,54 @@ entrées complètes, puis génère le compose.
 > système, mais le déploiement implique de la logique (itération sur les
 > services, lecture du catalogue, génération de fichiers) qui est plus 
 > souple à coder en python
+
+---
+
+## Génération du docker-compose.yml
+
+**Décision :** le fichier `docker-compose.yml` n'est plus écrit à la main.
+`deploy.py` itère sur le plan, transforme chaque entrée du catalogue en
+service compose, et l'écrit via `yaml.safe_dump` dans `build/`.
+
+> Un seul endroit à modifier (le catalogue) plutôt que le fichier compose.
+> Les dossiers hôte → conteneur (`folders`) deviennent des bind mounts.
+
+---
+
+## Gestion des secrets (.env)
+
+**Décision :** les mots de passe ne sont plus codés en dur dans le catalogue.
+`deploy.py` génère des secrets aléatoires (`secrets` + `string`, 24
+caractères alphanumériques) et les écrit dans `build/.env`, dont les
+permissions sont forcées en `600`.
+
+> Variables `change-me` du catalogue remplacées à la volée par des valeurs
+> générées, référencées par `${NOM_VAR}` dans le compose.
+> Le `.env` n'est lisible que par le propriétaire — personne d'autre ne voit
+> les secrets, surtout pas le git.
+
+---
+
+## Une base MariaDB par service
+
+**Décision :** chaque service ayant besoin d'une base obtient la sienne.
+`deploy.py` déduit un nom de base/utilisateur/mot de passe unique
+(`<service>_db`, `<service>_user`) et écrit un `init.sql` monté en lecture
+seule dans `/docker-entrypoint-initdb.d`.
+
+> Isolation totale : pas de base partagée, pas de conflit de noms.
+> Le script d'init est monté en `:ro` — le conteneur ne peut pas modifier
+> les fichiers de build.
+
+---
+
+## Caddy dynamique
+
+**Décision :** le `Caddyfile` est généré par `generate_caddyfile()` à partir
+des `domain` du catalogue. Plus aucun Caddyfile statique à maintenir.
+
+> Chaque service avec un `domain` reçoit un bloc `reverse_proxy {nom}:80`.
+> Pour les domaines `*.local`, Caddy utilise `tls internal` (certificat
+> auto-signé, pas de Let's Encrypt sur un LAN privé).
 
 ---
