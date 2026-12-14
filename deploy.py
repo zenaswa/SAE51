@@ -25,7 +25,7 @@ def generate_caddyfile(plan, catalog):
         blocks.append(
                 f"{domain}  {{\n"
                 f"      tls internal\n"
-                f"      reverse_proxy {name}:{port[0].split(':')[0]}\n"
+                f"      reverse_proxy {name}:{port[0].split(':')[1]}\n"
                 f"}}\n"
         )
     return "\n".join(blocks)
