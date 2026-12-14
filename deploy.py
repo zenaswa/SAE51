@@ -7,7 +7,7 @@ from planner import load_catalog, resolve_dependencies, planner_gen
 import subprocess as sp
 import shutil
 import secrets, string
-
+import socket
 
 def gen_pw(n=24):
     pw=""
@@ -113,10 +113,22 @@ def main():
         f.write(caddyfile)
 
 
-    sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
-    #shutil.copy("caddy/Caddyfile", "srv/caddy/config/Caddyfile")
+    #sp.run(["docker", "compose", "-f", "build/docker-compose.yml", "up", "-d"], check=True)
 
-    print("\nAll Services are set, you can use them at http://localhost:8080 or 8081 etc. from your browser")
+    ip=socket.gethostbyname(socket.gethostname())
+    print("\nAll Services are set, you can use them at the following links from your browser")
+    for name in plan:
+        port = catalog[name].get("ports")
+        dom = catalog[name].get("domain")
+        if dom and port:
+            print(f"  http://{ip}:{port[0].split(':')[0]}")
+
+    print("\nIf you want to use their domain names you will need to add those lines in /etc/hosts")
+
+    for name in plan:
+        dom = catalog[name].get("domain")
+        if dom:
+            print(f"  {ip}  {dom}")
 
 if __name__ == "__main__":
     main()
