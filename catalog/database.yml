@@ -12,5 +12,9 @@ database:
     disk_gb: 2
   env:
     MARIADB_ROOT_PASSWORD: "change-me"
-
+  healthcheck:
+    test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+    interval: 5s
+    timeout: 5s
+    retries: 10
 

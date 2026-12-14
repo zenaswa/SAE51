@@ -5,8 +5,10 @@ nextcloud:
   ports:
     - "8081:80"
   depends_on:
-    - database
-    - reverse_proxy
+    database:
+        condition: service_healthy
+    reverse_proxy:
+        condition: service_started
   folders:
   - host: "/srv/nextcloud/data"
     container: "/var/www/html/data"
