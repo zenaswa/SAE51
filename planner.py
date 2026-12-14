@@ -3,6 +3,8 @@
 from pathlib import Path
 import sys
 import yaml
+import os, shutil
+
 
 CATALOG_DIR=Path(__file__).parent/"catalog"
 
@@ -34,23 +36,34 @@ def describe_service(name, entry):
         print(f"      depends on  : {', '.join(deps)}")
 
 def resolve_dependencies(selection, catalog):
-    plan = set(selection)  # A set automatically prevents duplicates
-    queue = list(selection) # We process items from this queue
+    plan = set(selection)
+    queue = list(selection)
 
     while queue:
         current = queue.pop(0)
 
         if current not in catalog:
-            print(f"  [Warning] Service '{current}' not found in catalog.")
+            print(f"  [WARN] Service '{current}' not found in catalog.")
             continue
 
         deps = catalog[current].get("depends_on") or []
         for dep in deps:
             if dep not in plan:
-                print(f"  [Info] Adding '{dep}' because '{current}' depends on it.")
+                print(f"  [INFO] Adding '{dep}' because '{current}' depends on it.")
                 plan.add(dep)
                 queue.append(dep)
     return plan
+
+def check_resources(plan, catalog):
+    mem = os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024**3
+    disk = shutil.disk_usage(Path.home()).free / 1024**3
+    need_ram = sum(catalog[n].get("resources", {}).get("ram_mb", 0) for n in plan) / 1024
+    need_disk = sum(catalog[n].get("resources", {}).get("disk_gb", 0) for n in plan)
+    if need_ram > mem:
+        print(f"  [WARN] RAM: need {need_ram:.1f} GiB, have {mem:.1f} GiB")
+    if need_disk > disk:
+        print(f"  [WARN] Disk: need {need_disk:.1f} GiB, have {disk:.1f} GiB")
+
 
 def planner_gen():
     catalog = load_catalog()
@@ -67,10 +80,8 @@ def planner_gen():
         user_request = ["vaultwarden"]
 
     final_plan = resolve_dependencies(user_request, catalog)
+    check_resources(final_plan, catalog)
 
-    print("\n--- Final Deployment Plan ---")
-    for service in final_plan:
-        print(f"  - {service}")
 
     return final_plan
         
