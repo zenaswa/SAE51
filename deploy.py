@@ -63,6 +63,7 @@ def main():
             "environment": entry.get("env", {}),
             "depends_on": entry.get("depends_on", []),
             "healthcheck": entry.get("healthcheck", {}),
+            "user": entry.get("user", ""),
         }
         if name in db_info:
             cred = db_info[name]

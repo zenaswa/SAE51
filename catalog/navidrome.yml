@@ -7,9 +7,9 @@ navidrome:
   depends_on:
     - reverse_proxy
   folders:
-    - host: "/srv/navidrome/data"
+    - host: "/home/$USER/SAE51/srv/navidrome/data"
       container: "/data"
-    - host: "/srv/navidrome/music"
+    - host: "/home/$USER/SAE51/srv/navidrome/music"
       container: "/music:ro"
   resources:
     ram_mb: 256

@@ -7,11 +7,11 @@ jellyfin:
   depends_on:
     - reverse_proxy
   folders:
-    - host: "/srv/jellyfin/config"
+    - host: "/home/$USER/SAE51/srv/jellyfin/config"
       container: "/config"
-    - host: "/srv/jellyfin/cache"
+    - host: "/home/$USER/SAE51/srv/jellyfin/cache"
       container: "/cache"
-    - host: "/srv/jellyfin/media"
+    - host: "/home/$USER/SAE51/srv/jellyfin/media"
       container: "/media"
   resources:
     ram_mb: 512

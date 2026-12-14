@@ -7,7 +7,7 @@ vaultwarden:
   depends_on:
     - reverse_proxy
   folders:
-    - host: "/srv/vaultwarden/data"
+    - host: "/home/$USER/SAE51/srv/vaultwarden/data"
       container: "/data"
   resources:
     ram_mb: 256
@@ -16,3 +16,4 @@ vaultwarden:
     SIGNUPS_ALLOWED: "false"
   notes: "Lightweight Bitwarden-compatible server. Needs reverse proxy for HTTPS."
   domain: "vaultwarden.local"
+

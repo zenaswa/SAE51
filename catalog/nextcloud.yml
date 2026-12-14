@@ -10,9 +10,9 @@ nextcloud:
     reverse_proxy:
         condition: service_started
   folders:
-  - host: "/srv/nextcloud/data"
+  - host: "/home/$USER/SAE51/srv/nextcloud/data"
     container: "/var/www/html/data"
-  - host: "/srv/nextcloud/config"
+  - host: "/home/$USER/SAE51/srv/nextcloud/config"
     container: "/var/www/html/config"
   resources:
     ram_mb: 512
@@ -26,3 +26,4 @@ nextcloud:
     MYSQL_USER: "nextcloud"
     MYSQL_PASSWORD: "change-me"
   domain: "nextcloud.local"
+

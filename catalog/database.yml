@@ -5,7 +5,7 @@ database:
   ports: []
   depends_on: []
   folders:
-    - host: "/srv/mariadb/data"
+    - host: "/home/$USER/SAE51/srv/mariadb/data"
       container: "/var/lib/mysql"
   resources:
     ram_mb: 512
@@ -17,4 +17,5 @@ database:
     interval: 5s
     timeout: 5s
     retries: 10
+
 
