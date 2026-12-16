@@ -1,0 +1,17 @@
+uptime_kuma:
+  name: "Uptime Kuma"
+  description: "Supervision et monitoring de disponibilité des services du LAN"
+  image: "louislam/uptime-kuma:1"
+  ports:
+    - "3001:3001"
+  depends_on:
+    - reverse_proxy
+  folders:
+    - host: "/home/$USER/SAE51/srv/uptime_kuma/data"
+      container: "/app/data"
+  resources:
+    ram_mb: 128
+    disk_gb: 1
+  env:
+    UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN: "1"
+  domain: "uptime_kuma.local"
