@@ -15,5 +15,5 @@ navidrome:
     ram_mb: 256
     disk_gb: 10
   env:
-    ND_BASEURL: "http://navidrome.local"
+    ND_BASEURL: "https://navidrome.local"
   domain: "navidrome.local"
