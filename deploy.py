@@ -46,8 +46,8 @@ def main():
         entry = catalog[name]
         if "database" in entry.get("depends_on",[]):
             db_info[name]={
-                "db":   f"{name}_db",
-                "user": f"{name}_user",
+                "db":   f"{name}",
+                "user": f"{name}",
                 "pass": gen_pw(),
             }
 

@@ -2,7 +2,8 @@ database:
   name: "MariaDB"
   description: "Systeme de gestion de base de donnees pour les differents containers presents"
   image: "mariadb:latest"
-  ports: []
+  ports:
+    - "3306:3306"
   depends_on: []
   folders:
     - host: "/home/$USER/SAE51/srv/mariadb/data"

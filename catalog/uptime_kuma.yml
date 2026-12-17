@@ -1,11 +1,12 @@
 uptime_kuma:
   name: "Uptime Kuma"
   description: "Supervision et monitoring de disponibilité des services du LAN"
-  image: "louislam/uptime-kuma:1"
+  image: "louislam/uptime-kuma:2"
   ports:
     - "3001:3001"
   depends_on:
     - reverse_proxy
+    - database
   folders:
     - host: "/home/$USER/SAE51/srv/uptime_kuma/data"
       container: "/app/data"
@@ -14,4 +15,8 @@ uptime_kuma:
     disk_gb: 1
   env:
     UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN: "1"
+    MYSQL_HOST: "database"
+    MYSQL_DATABASE: "kuma"
+    MYSQL_USER: "kuma"
+    MYSQL_PASSWORD: "change-me"
   domain: "uptime_kuma.local"
